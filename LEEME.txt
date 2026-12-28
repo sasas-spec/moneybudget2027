@@ -1,0 +1,5 @@
+MONEY 2027 - APP (PWA)
+======================
+Archivos: index.html, manifest.webmanifest, sw.js y la carpeta icons.
+Sube TODO esto junto (sin cambiar los nombres) a GitHub Pages.
+No subas tus archivos de backup (.json): ahi estan tus datos.
