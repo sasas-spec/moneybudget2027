@@ -326,8 +326,8 @@ function copyFrom(m,kind){
 }
 function setExpAmt(m,id,v){const e=items(m).find(x=>x.id===id);if(!e)return;e.amt=Math.max(0,parseFloat(v)||0);save(m);render();}
 let editId=null;
-function startEdit(id){editId=id;render();}
-function cancelEdit(){editId=null;render();}
+function startEdit(id){const s=snap();editId=id;render();unsnap(s);}
+function cancelEdit(){const s=snap();editId=null;render();unsnap(s);}
 function saveAmt(del,m,id){const el=$('edit-amt'),v=el?el.value:'';editId=null;(del==='delExp'?setExpAmt:setIncAmt)(m,id,v);}
 function setIncAmt(m,id,v){
   const e=inc(m).find(x=>x.id===id);if(!e)return;const a=Math.max(0,Math.round((parseFloat(v)||0)*100)/100);
@@ -579,8 +579,13 @@ function delInterest(id,aid){
   g.total=Math.max(0,Math.round((g.total-g.adds[i].amt)*100)/100);g.adds.splice(i,1);save('debts');render();
 }
 const isO=(id,def)=>id in openD?openD[id]:!!def;
-function togO(id,def){openD[id]=!isO(id,def);render();}
-const addBtn=(id,label,body,def)=>`<div style="margin:8px 0"><button class="pill" style="padding:5px 12px" onclick="togO('${id}',${!!def})">${isO(id,def)?'− Close':label}</button></div>${isO(id,def)?`<div class="sub" style="margin-bottom:8px">${body}</div>`:''}`;
+function snap(){const o={};document.querySelectorAll('#app input[id],#app select[id],#app textarea[id]').forEach(el=>{o[el.id]=el.type==='checkbox'?el.checked:el.value;});document.querySelectorAll('#app [data-on]').forEach(b=>{o['__on_'+b.id]=b.dataset.on;});return o;}
+function unsnap(o){
+  for(const k in o){if(!k.startsWith('__on_'))continue;const b=document.getElementById(k.slice(5));if(b&&b.dataset.on!==o[k])togDate(b.id.replace(/-nd$/,''));}
+  for(const k in o){if(k.startsWith('__on_'))continue;const el=document.getElementById(k);if(!el)continue;if(el.type==='checkbox')el.checked=o[k];else el.value=o[k];}
+}
+function togO(id,def){const s=snap();openD[id]=!isO(id,def);render();unsnap(s);}
+const addBtn=(id,label,body,def)=>`<div style="margin:8px 0"><button class="pill" style="padding:5px 12px" onclick="togO('${id}',${!!def})">${isO(id,def)?'− Close':label}</button></div><div class="sub" style="margin-bottom:8px;${isO(id,def)?'':'display:none'}">${body}</div>`;
 // savings
 const savBal=a=>sum(a.entries||[]);
 const savIn=m=>(S.sav||[]).reduce((t,a)=>t+sum((a.entries||[]).filter(e=>e.date&&e.date.startsWith('2027-'+pad(m)))),0);
